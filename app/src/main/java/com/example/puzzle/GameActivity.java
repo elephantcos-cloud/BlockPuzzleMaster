@@ -216,36 +216,39 @@ public class GameActivity extends AppCompatActivity {
         puzzleView.invalidate();
     }
 
-    // Inner classes
-    class PuzzlePiece {
+    // Inner classes (static for XML inflation)
+    static class PuzzlePiece {
         int[][] shape;
         PuzzlePiece(int[][] shape) { this.shape = shape; }
     }
-    class Move {
+    static class Move {
         boolean[][] grid;
         int score;
         Move(boolean[][] g, int s) { grid = g; score = s; }
     }
 
-    class PuzzleView extends View {
+    public static class PuzzleView extends View {
         Paint gridPaint, blockPaint;
+        boolean[][] grid;
         public PuzzleView(Context context) { super(context); init(); }
         public PuzzleView(Context context, AttributeSet attrs) { super(context, attrs); init(); }
         private void init() {
             gridPaint = new Paint(); gridPaint.setColor(Color.GRAY); gridPaint.setStrokeWidth(4);
             blockPaint = new Paint(); blockPaint.setShader(new LinearGradient(0,0,50,50, Color.parseColor("#FF6B6B"), Color.parseColor("#EE5A24"), Shader.TileMode.MIRROR));
         }
+        public void setGrid(boolean[][] grid) { this.grid = grid; invalidate(); }
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
+            if (grid == null) return;
             int w = getWidth();
-            int cellSize = w / GRID_SIZE;
-            for (int i = 0; i <= GRID_SIZE; i++) {
+            int cellSize = w / 10;
+            for (int i = 0; i <= 10; i++) {
                 canvas.drawLine(i*cellSize, 0, i*cellSize, w, gridPaint);
                 canvas.drawLine(0, i*cellSize, w, i*cellSize, gridPaint);
             }
-            for (int i = 0; i < GRID_SIZE; i++) {
-                for (int j = 0; j < GRID_SIZE; j++) {
+            for (int i = 0; i < 10; i++) {
+                for (int j = 0; j < 10; j++) {
                     if (grid[i][j]) {
                         canvas.drawRect(j*cellSize+2, i*cellSize+2, (j+1)*cellSize-2, (i+1)*cellSize-2, blockPaint);
                     }
@@ -254,7 +257,7 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
-    class PieceView extends View {
+    public static class PieceView extends View {
         int[][] shape;
         Paint piecePaint;
         public PieceView(Context context, int[][] shape) {
